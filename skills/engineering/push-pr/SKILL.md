@@ -15,6 +15,12 @@ Turn the current branch into a reviewable PR: a clean history, pushed, with a bo
 
 Done when you know the commits, the changed files, whether the branch is on the remote, and whether a PR exists.
 
+## 1b. Verify a user-visible change
+
+Only when the diff holds a **user-visible change** as `docs/agents/factory.md` § Verification defines it. Lint and tests passing do not show the screen works: run that section's skill on each flow the diff touches, before any history rewrite or push. Its proof (screenshot, report path) goes in Evidence (step 4). The launch fails → Evidence carries `UNVERIFIED: <launch command> failed`, and you tell the user.
+
+Done when every touched flow has its proof or its `UNVERIFIED` line.
+
 ## 2. Check the pre-review points
 
 Only when a PR exists. The **pre-review** is its latest comment whose body starts with `<!-- pre-review -->`:
