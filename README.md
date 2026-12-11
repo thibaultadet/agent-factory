@@ -22,7 +22,7 @@ Three plugins, one marketplace:
 |---|---|
 | `factory` | The cloud routines, the seven branch reviewers, the dispatch and stats scripts, `push-pr`. |
 | `engineering` | Interactive skills for the same loop at your desk: `architect`, `catch-up`, `review-changes`, `take-over-pr`. |
-| `explain` | Explanation formats: SVG diagram, interactive step-by-step page, Simplified Technical English. |
+| `explain` | Explanation formats: Archify diagram, interactive step-by-step page, Simplified Technical English. |
 
 `engineering` and `explain` stand alone. `factory` needs the setup below.
 
@@ -46,6 +46,12 @@ claude plugin marketplace add mattpocock/skills
 claude plugin install mattpocock-skills@mattpocock
 ```
 
+`explain:diagram` draws with [Archify](https://github.com/tt-a1i/archify):
+
+```sh
+npx -y skills add tt-a1i/archify --skill archify --global --copy --yes
+```
+
 Skills only, any agent: `npx skills add thibaultadet/agent-factory`.
 
 ### 2. Project config
@@ -65,11 +71,12 @@ In the project the factory works on:
 
 ### 3. Cloud routines
 
-On [claude.ai/code](https://claude.ai/code), create a cloud environment for the repo. Its setup script installs the plugins, plus whatever your feedback loops need (language runtimes, a browser for the verification skill):
+On [claude.ai/code](https://claude.ai/code), create a cloud environment for the repo. Its setup script installs the plugins and Archify pinned to one version (`explain:diagram` draws the PR's diagram with it), plus whatever your feedback loops need (language runtimes, a browser for the verification skill):
 
 ```sh
 claude plugin marketplace add mattpocock/skills && claude plugin install mattpocock-skills@mattpocock
 claude plugin marketplace add thibaultadet/agent-factory && for plugin in factory engineering explain; do claude plugin install "$plugin@thibaultadet"; done
+archify_src=$(mktemp -d) && git clone -q --depth 1 --branch v3.3.5 https://github.com/tt-a1i/archify "$archify_src" && mkdir -p ~/.claude/skills && rm -rf ~/.claude/skills/archify && cp -R "$archify_src/archify" ~/.claude/skills/archify
 ```
 
 Then create one routine per entry, on that environment:
@@ -131,7 +138,7 @@ An issue that changes a screen carries a `## Mockup` section in its body. The co
 
 Routines, run by a cloud routine whose prompt names them:
 
-- **implement-issue** — gate one issue, then build → polish → review → fix until clean, open a draft PR labelled `factory` with its pre-review.
+- **implement-issue** — gate one issue, then build → polish → review → fix until clean, open a draft PR labelled `factory` with its pre-review and, when the change has a shape worth drawing, an Archify diagram comment.
 - **improve-codebase** — pick, design and build the best architecture improvement, unattended.
 - **cloud-retro** — turn the maintainer's rework of agent PRs into harness-fix issues.
 
@@ -169,7 +176,7 @@ Skills:
 
 From Taha K's article [Quatre façons d'expliquer un harnais](https://tahak.me/posts/quatre-facons-expliquer-un-harnais/).
 
-- **diagram** — explain a technical subject as a single SVG diagram.
+- **diagram** — explain a technical subject or a diff as one [Archify](https://github.com/tt-a1i/archify) diagram, picked from the change's shape: interactive HTML locally, static SVGs on a PR.
 - **sim** — interactive step-by-step HTML page with scenarios.
 - **ste** — dense explanation in Simplified Technical English style.
 
@@ -178,6 +185,7 @@ From Taha K's article [Quatre façons d'expliquer un harnais](https://tahak.me/p
 - [`mattpocock/skills`](https://github.com/mattpocock/skills): the builder works through `tdd`, `improve-codebase` through `improve-codebase-architecture` and `grilling`, PR bodies through `pr`; the issue labels and `docs/agents/` setup come from `setup-matt-pocock-skills` and `triage`.
 - [`backnotprop/pstack`](https://github.com/backnotprop/pstack): the verification skill § Verification names is the kind `create-verification-skill` builds and `maintain-verification-skill` keeps current.
 - [Adrien Lupo](https://github.com/adrienlupo/Claude-code-config) for `architect`, [Taha K](https://tahak.me/posts/quatre-facons-expliquer-un-harnais/) for `explain`.
+- [`tt-a1i/archify`](https://github.com/tt-a1i/archify) (Apache-2.0): `explain:diagram` renders, validates and exports through it.
 
 ## License
 
