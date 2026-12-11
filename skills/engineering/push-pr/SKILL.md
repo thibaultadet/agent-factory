@@ -58,7 +58,7 @@ Done when the history matches the target the user approved, sits on `$base`, and
 The **linked issue** is the one the branch or commits name (e.g. `issue/<n>`, `#<n>`).
 
 - **Title**: `#<n> ` first when there is a linked issue, then under 70 chars, imperative, in English.
-- **Body**: call the Skill tool with `mattpocock-skills:pr` and follow it, in English. Evidence is what actually ran in this session or can run now (tests, command output); with none, the Evidence section says so. Add `Closes #<n>` for the linked issue. With a pre-review, add a `## Pre-review` section: every point, numbered as in the comment, with its step-2 verdict. End with:
+- **Body**: call the Skill tool with `mattpocock-skills:pr` and follow it, in English. Evidence is what actually ran in this session or can run now (tests, command output, screenshots); with none, the Evidence section says so. Screenshots reach the body as images a reviewer can open: publish them with the publish-evidence command of `docs/agents/factory.md` § Verification and paste the Markdown it writes. A local path is not evidence. Add `Closes #<n>` for the linked issue. With a pre-review, add a `## Pre-review` section: every point, numbered as in the comment, with its step-2 verdict. End with:
   ```
   🤖 Generated with [Claude Code](https://claude.com/claude-code)
   ```
