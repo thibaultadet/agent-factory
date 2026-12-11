@@ -79,6 +79,6 @@ The caller names `<base>` and `<head>` (the factory: `origin/<parent>` and `HEAD
 3. **Write** each view in English into `$work/pack/<id>.<type>.json` (its `meta.output` is only a name: `<id>.html`). Then fill the manifest: `title`, a one-sentence `summary`, `repository` (`owner/name`), `"nodeBadges": "compact"` (the labelled badge covers short labels), and `views[]` (`id`, `title`, `type`, `caption`, `input` relative to the manifest), the main view first and the others `"collapsed": true`. No `story`: GitHub gets static images.
 4. **Build**: `node "$ARCHIFY" pr validate pack/pr-pack.json --repo-root <repo> --json`, then `node "$ARCHIFY" pr build pack/pr-pack.json --out-dir out --repo-root <repo> --platform github --no-html --json`. Repair each diagnostic as Archify's references say; a layout diagnostic (`*-overflow`, `*-readability`, a route conflict) usually yields to a shorter label, a narrower node or an automatic route. Five failed builds → `NO VIEW: <last diagnostic code>`.
 5. **Look**: render the light SVG to PNG (`rsvg-convert -w 1800`, else `qlmanage -t -s 1800`) and read it. A badge over a label, crossed text or a cut legend is a repair: back to step 4. No converter → skip, and say the view was not looked at.
-6. **Report**, as the last lines: `ARCHIFY: <$ARCHIFY>`, `RECEIPT: $work/out/pr-pack.receipt.json`, then one `SVG: <path>` per image the receipt lists.
+6. **Report**, as the last lines: `RECEIPT: $work/out/pr-pack.receipt.json`, then one `SVG: <path>` per image the receipt lists.
 
-Done when the report ends in `ARCHIFY:`, `RECEIPT:` and `SVG:` lines, or in one `NO VIEW:` line.
+Done when the report ends in `RECEIPT:` and `SVG:` lines, or in one `NO VIEW:` line.

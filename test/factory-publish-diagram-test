@@ -1,0 +1,91 @@
+#!/bin/bash
+set -euo pipefail
+root="$(cd "$(dirname "$0")/.." && pwd)"
+tmp=$(mktemp -d)
+trap 'rm -rf "$tmp"' EXIT
+
+fail() { printf 'FAIL %s\n' "$1"; exit 1; }
+ok() { printf 'ok   %s\n' "$1"; }
+
+# A fake gh: answers the REST calls the script makes, logs each, keeps each posted body.
+mkdir -p "$tmp/bin" "$tmp/gh"
+cat > "$tmp/bin/gh" <<'EOF'
+#!/bin/bash
+echo "$*" >> "$GH_DIR/calls"
+case "$*" in
+  "api repos/{owner}/{repo}") echo '{"full_name":"acme/shop"}' ;;
+  "api --paginate repos/{owner}/{repo}/issues/7/comments") cat "$GH_DIR/comments.json" ;;
+  *" -X POST "*|*" -X PATCH "*)
+    for arg in "$@"; do case "$arg" in body=@*) cp "${arg#body=@}" "$GH_DIR/body.md" ;; esac; done
+    echo '{"html_url":"https://github.com/acme/shop/pull/7#issuecomment-1"}' ;;
+  *) echo "unexpected gh call: $*" >&2; exit 1 ;;
+esac
+EOF
+chmod +x "$tmp/bin/gh"
+export PATH="$tmp/bin:$PATH" GH_DIR="$tmp/gh"
+
+git init -q --bare "$tmp/origin.git"
+git init -q -b main "$tmp/repo"
+cd "$tmp/repo"
+git config user.email test@example.com
+git config user.name test
+git remote add origin "$tmp/origin.git"
+printf 'a = 1\n' > app.rb
+git add . && git commit -qm base && git push -q origin main
+printf 'a = 2\n' > app.rb
+head_before=$(git rev-parse HEAD)
+
+# A pack as `archify pr build` leaves it: SVGs, a receipt naming them, Markdown with placeholders.
+pack="$tmp/out"
+mkdir -p "$pack/views"
+printf '<svg>light</svg>' > "$pack/views/flow-light.svg"
+printf '<svg>dark</svg>' > "$pack/views/flow-dark.svg"
+cat > "$pack/pr-pack.md" <<'EOF'
+<!-- archify-pr-pack:start -->
+<picture><source srcset="{{archify:asset:flow-dark}}"><img src="{{archify:asset:flow-light}}"></picture>
+<!-- archify-pr-pack:end -->
+EOF
+cat > "$pack/pr-pack.receipt.json" <<EOF
+{"markdown": {"path": "$pack/pr-pack.md"}, "assets": [
+  {"id": "flow-light", "path": "$pack/views/flow-light.svg", "placeholder": "{{archify:asset:flow-light}}"},
+  {"id": "flow-dark", "path": "$pack/views/flow-dark.svg", "placeholder": "{{archify:asset:flow-dark}}"}
+]}
+EOF
+
+# First run: no diagram comment yet.
+echo '[{"id": 11, "body": "pre-review"}]' > "$GH_DIR/comments.json"
+url=$("$root/bin/factory-publish-diagram" "$pack/pr-pack.receipt.json" 7)
+
+sha=$(git ls-remote "$tmp/origin.git" refs/heads/agent-diagrams | cut -f1)
+[ -n "$sha" ] || fail "pushes the agent-diagrams branch"
+[ "$(git --git-dir="$tmp/origin.git" show "$sha:pr-7/flow-light.svg")" = '<svg>light</svg>' ] || fail "commits each SVG under pr-<n>/"
+[ "$(git --git-dir="$tmp/origin.git" show "$sha:pr-7/flow-dark.svg")" = '<svg>dark</svg>' ] || fail "commits the dark SVG"
+ok "commits the SVGs to agent-diagrams"
+
+grep -q "https://github.com/acme/shop/blob/$sha/pr-7/flow-light.svg?raw=true" "$GH_DIR/body.md" || fail "links each SVG at the pinned commit"
+grep -q "https://github.com/acme/shop/blob/$sha/pr-7/flow-dark.svg?raw=true" "$GH_DIR/body.md" || fail "links the dark SVG"
+! grep -q '{{archify:asset' "$GH_DIR/body.md" || fail "replaces every placeholder"
+ok "links each SVG at the pinned commit"
+
+grep -q 'api -X POST repos/{owner}/{repo}/issues/7/comments' "$GH_DIR/calls" || fail "creates the comment when none exists"
+[ "$url" = 'https://github.com/acme/shop/pull/7#issuecomment-1' ] || fail "prints the comment URL, got: $url"
+ok "creates the diagram comment and prints its URL"
+
+[ "$(git rev-parse HEAD)" = "$head_before" ] || fail "leaves HEAD alone"
+[ "$(git status --porcelain)" = ' M app.rb' ] || fail "leaves the index and working tree alone"
+[ "$(git branch --show-current)" = main ] || fail "stays on the current branch"
+ok "leaves the checkout untouched"
+
+# Second run: the diagram comment exists, and agent-diagrams already holds a commit.
+echo '[{"id": 11, "body": "pre-review"}, {"id": 42, "body": "<!-- archify-pr-pack:start -->old"}]' > "$GH_DIR/comments.json"
+: > "$GH_DIR/calls"
+printf '<svg>light v2</svg>' > "$pack/views/flow-light.svg"
+"$root/bin/factory-publish-diagram" "$pack/pr-pack.receipt.json" 7 > /dev/null
+
+grep -q 'api -X PATCH repos/{owner}/{repo}/issues/comments/42' "$GH_DIR/calls" || fail "updates the existing diagram comment"
+! grep -q -- '-X POST' "$GH_DIR/calls" || fail "posts no second comment"
+sha2=$(git ls-remote "$tmp/origin.git" refs/heads/agent-diagrams | cut -f1)
+[ "$(git --git-dir="$tmp/origin.git" rev-parse "$sha2^")" = "$sha" ] || fail "stacks on the previous agent-diagrams commit"
+[ "$(git --git-dir="$tmp/origin.git" show "$sha:pr-7/flow-light.svg")" = '<svg>light</svg>' ] || fail "keeps the old SVG reachable at its commit"
+[ "$(git --git-dir="$tmp/origin.git" show "$sha2:pr-7/flow-light.svg")" = '<svg>light v2</svg>' ] || fail "commits the new SVG"
+ok "updates the same comment on a re-run, old images stay pinned"

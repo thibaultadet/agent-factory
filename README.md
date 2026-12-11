@@ -157,6 +157,7 @@ Scripts, on Claude's `PATH` while the plugin is enabled (`bin/`):
 - **factory-dispatch** — fire one `implement-issue` run per issue an agent can start now (`--dry-run`, `--stack`, `--max=N`).
 - **issue-brief** — an issue as an agent may read it: body plus the owner's comments only.
 - **factory-added-comments** — the comment lines a branch adds (`file:line: text`), for projects that name no added-comments command.
+- **factory-publish-diagram** — publish an Archify PR pack as one sticky PR comment, its SVGs pushed to the `agent-diagrams` branch (git and REST only, as cloud sessions allow).
 - **factory-stats** — merge rate, rework and findings per reviewer of the agent PRs (`--since=YYYY-MM-DD`).
 
 Skills:
