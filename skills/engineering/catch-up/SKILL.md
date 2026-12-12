@@ -20,7 +20,7 @@ Both the global picture (step 3) and each zone (step 4) are explained with the `
 | Format | Skill | Pick when the subject is… |
 | --- | --- | --- |
 | Interactive HTML | `sim` | a **matrix**: behaviour varies along ≥2 axes (user role × status, draft × published…), so "what happens if…" is the real question. |
-| SVG diagram | `diagram` | a **pipeline**: ≥3 hops across components or layers (page → API client → controller → service → job), or a data relationship. |
+| Diagram | `diagram` | a **pipeline**: ≥3 hops across components or layers (page → API client → controller → service → job), or a data relationship. |
 | STE text | `ste` | neither: one model/service, a validation, a refactor, independent zones. |
 
 Announce it in one line with the reason ("Format : schéma — le flux traverse 4 couches"). The user can override anytime ("en texte", "en schéma", "interactif"). Load the matching skill and follow its rules.

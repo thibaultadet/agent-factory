@@ -1,0 +1,167 @@
+{
+  "schema_version": 1,
+  "diagram_type": "sequence",
+  "meta": {
+    "title": "Sign-in: a one-time code and PKCE instead of tokens in the URL",
+    "subtitle": "Follow 1 → 8; the badges mark what this PR changes.",
+    "output": "sign-in-pkce.html",
+    "quality_profile": "showcase",
+    "repository": {
+      "url": "https://github.com/example/expenses",
+      "revision": "2222222222222222222222222222222222222222",
+      "base_revision": "1111111111111111111111111111111111111111",
+      "provider": "github"
+    }
+  },
+  "participants": [
+    {
+      "id": "browser",
+      "type": "frontend",
+      "label": "Browser",
+      "sublabel": "startSignIn",
+      "change": "modified",
+      "sources": [
+        {
+          "path": "web/src/auth/start-url.ts",
+          "line": 36
+        },
+        {
+          "path": "web/src/auth/pkce.ts",
+          "line": 19
+        }
+      ]
+    },
+    {
+      "id": "api",
+      "type": "backend",
+      "label": "API",
+      "sublabel": "SsoCallbacks",
+      "change": "modified",
+      "sources": [
+        {
+          "path": "app/controllers/sso/start_controller.rb",
+          "line": 14
+        },
+        {
+          "path": "app/controllers/sso/callbacks_controller.rb",
+          "line": 8
+        },
+        {
+          "path": "app/services/auth/issue_grant.rb",
+          "line": 10
+        }
+      ]
+    },
+    {
+      "id": "idp",
+      "type": "external",
+      "label": "Identity provider",
+      "sublabel": "consent screen"
+    },
+    {
+      "id": "route",
+      "type": "backend",
+      "label": "Token route",
+      "sublabel": "TokenRoute.POST",
+      "change": "modified",
+      "sources": [
+        {
+          "path": "web/src/app/api/auth/token/route.ts",
+          "line": 22
+        }
+      ]
+    },
+    {
+      "id": "auth",
+      "type": "security",
+      "label": "Auth server",
+      "sublabel": "TokensController",
+      "change": "modified",
+      "sources": [
+        {
+          "path": "config/initializers/oauth_server.rb",
+          "line": 72
+        }
+      ]
+    }
+  ],
+  "messages": [
+    {
+      "id": "start",
+      "from": "browser",
+      "to": "api",
+      "y": 160,
+      "label": "1 · Start with S256 challenge",
+      "variant": "emphasis",
+      "change": "modified",
+      "note": "No S256 challenge: 400."
+    },
+    {
+      "id": "to-idp",
+      "from": "api",
+      "to": "idp",
+      "y": 220,
+      "label": "2 · Redirect to consent"
+    },
+    {
+      "id": "idp-callback",
+      "from": "idp",
+      "to": "api",
+      "y": 280,
+      "label": "3 · Callback with identity",
+      "variant": "return"
+    },
+    {
+      "id": "redirect",
+      "from": "api",
+      "to": "browser",
+      "y": 340,
+      "label": "4 · 302 /sso/callback?code=…",
+      "variant": "emphasis",
+      "change": "modified",
+      "note": "Grant bound to the challenge.",
+      "payload": {
+        "summary": "Callback query holds only a one-time code",
+        "contentType": "text/uri-list",
+        "before": "/sso/callback?access_token=…&refresh_token=…",
+        "after": "/sso/callback?code=…"
+      }
+    },
+    {
+      "id": "exchange",
+      "from": "browser",
+      "to": "route",
+      "y": 400,
+      "label": "5 · POST code + code_verifier",
+      "change": "added"
+    },
+    {
+      "id": "oauth-token",
+      "from": "route",
+      "to": "auth",
+      "y": 460,
+      "label": "6 · /oauth/token + client_secret",
+      "variant": "security",
+      "change": "added",
+      "note": "Bad verifier: invalid_grant."
+    },
+    {
+      "id": "tokens",
+      "from": "auth",
+      "to": "route",
+      "y": 520,
+      "label": "7 · Tokens",
+      "variant": "return",
+      "change": "added"
+    },
+    {
+      "id": "set-tokens",
+      "from": "route",
+      "to": "browser",
+      "y": 580,
+      "label": "8 · Tokens, route to signup or home",
+      "variant": "return",
+      "change": "added"
+    }
+  ]
+}

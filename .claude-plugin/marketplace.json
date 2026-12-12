@@ -46,7 +46,7 @@
     {
       "name": "explain",
       "source": "./",
-      "description": "Explanation skills: SVG diagrams, interactive step-by-step pages, Simplified Technical English.",
+      "description": "Explanation skills: Archify diagrams, interactive step-by-step pages, Simplified Technical English.",
       "category": "productivity",
       "strict": false,
       "skills": [

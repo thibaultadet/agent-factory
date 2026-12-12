@@ -1,0 +1,252 @@
+{
+  "schema_version": 2,
+  "diagram_type": "workflow",
+  "meta": {
+    "title": "Manager review of expense receipts",
+    "subtitle": "Follow 1 → 7; the badges mark what this PR changes.",
+    "locale": "en",
+    "quality_profile": "showcase",
+    "output": "receipt-review.html",
+    "repository": {
+      "url": "https://github.com/example/expenses",
+      "revision": "2222222222222222222222222222222222222222",
+      "base_revision": "1111111111111111111111111111111111111111"
+    }
+  },
+  "lanes": [
+    {
+      "id": "manager",
+      "label": "Manager"
+    },
+    {
+      "id": "api",
+      "label": "API"
+    },
+    {
+      "id": "employee",
+      "label": "Employee"
+    }
+  ],
+  "mainPath": [
+    "q",
+    "rev",
+    "dec",
+    "ref",
+    "ban",
+    "np"
+  ],
+  "nodes": [
+    {
+      "id": "q",
+      "lane": "manager",
+      "col": 0,
+      "type": "frontend",
+      "change": "added",
+      "label": "1 · Opens the queue",
+      "sublabel": "ReceiptsController#index",
+      "sources": [
+        {
+          "path": "app/controllers/manager/receipts_controller.rb",
+          "line": 8,
+          "end_line": 11
+        }
+      ],
+      "width": 160
+    },
+    {
+      "id": "rev",
+      "lane": "manager",
+      "col": 1,
+      "type": "frontend",
+      "change": "added",
+      "label": "2 · Reads the receipt",
+      "sublabel": "ReceiptsController#show",
+      "explanation": "The file is served through a signed link that expires after 5 minutes.",
+      "sources": [
+        {
+          "path": "app/controllers/manager/receipts_controller.rb",
+          "line": 13,
+          "end_line": 19
+        }
+      ],
+      "width": 160
+    },
+    {
+      "id": "dec",
+      "lane": "manager",
+      "col": 2,
+      "type": "frontend",
+      "change": "added",
+      "label": "3 · Approve or reject",
+      "sublabel": "DecisionCard",
+      "sources": [
+        {
+          "path": "web/src/manager/receipts/decision-card.tsx",
+          "line": 40,
+          "end_line": 58
+        }
+      ],
+      "width": 160
+    },
+    {
+      "id": "val",
+      "lane": "api",
+      "col": 3,
+      "type": "backend",
+      "change": "added",
+      "label": "4a · Approves",
+      "sublabel": "Review#approve",
+      "explanation": "Locks the receipt and raises AlreadyReviewed unless it is still pending. Stamps reviewed_by and reviewed_at.",
+      "sources": [
+        {
+          "path": "app/services/receipts/review.rb",
+          "line": 13,
+          "end_line": 15
+        },
+        {
+          "path": "app/services/receipts/review.rb",
+          "line": 27,
+          "end_line": 33
+        }
+      ],
+      "width": 160
+    },
+    {
+      "id": "ref",
+      "lane": "api",
+      "col": 4,
+      "type": "backend",
+      "change": "added",
+      "label": "4b · Rejects + reason",
+      "sublabel": "Review#reject",
+      "explanation": "A reason is required. The new receipt is due in 15 days. The employee gets an email.",
+      "sources": [
+        {
+          "path": "app/services/receipts/review.rb",
+          "line": 17,
+          "end_line": 21
+        },
+        {
+          "path": "app/mailers/expense_mailer.rb",
+          "line": 22,
+          "end_line": 30
+        }
+      ],
+      "width": 160
+    },
+    {
+      "id": "ban",
+      "lane": "employee",
+      "col": 4,
+      "type": "frontend",
+      "change": "modified",
+      "label": "5 · Sees the notice",
+      "sublabel": "ExpenseNotice",
+      "explanation": "The claim stays open until the due date.",
+      "sources": [
+        {
+          "path": "web/src/expenses/expense-notice.tsx",
+          "line": 14,
+          "end_line": 40
+        }
+      ],
+      "width": 160
+    },
+    {
+      "id": "np",
+      "lane": "employee",
+      "col": 5,
+      "type": "backend",
+      "change": "added",
+      "label": "6 · Sends a new receipt",
+      "sublabel": "ResubmitReceipt#call",
+      "explanation": "Accepted only while the latest receipt is rejected.",
+      "sources": [
+        {
+          "path": "app/services/expenses/resubmit_receipt.rb",
+          "line": 13,
+          "end_line": 19
+        }
+      ],
+      "width": 160
+    },
+    {
+      "id": "end",
+      "lane": "api",
+      "col": 5,
+      "type": "backend",
+      "change": "added",
+      "label": "7 · Closes the claim",
+      "sublabel": "CloseLapsedJob",
+      "explanation": "Daily. Acts only on claims whose latest receipt is rejected and past its due date.",
+      "sources": [
+        {
+          "path": "app/jobs/expenses/close_lapsed_job.rb",
+          "line": 7,
+          "end_line": 11
+        }
+      ],
+      "width": 160
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "from": "q",
+      "to": "rev",
+      "change": "added"
+    },
+    {
+      "id": "e2",
+      "from": "rev",
+      "to": "dec",
+      "change": "added"
+    },
+    {
+      "id": "e3",
+      "from": "dec",
+      "to": "val",
+      "label": "approve",
+      "change": "added",
+      "role": "branch"
+    },
+    {
+      "id": "e4",
+      "from": "dec",
+      "to": "ref",
+      "label": "reject",
+      "change": "added",
+      "variant": "emphasis"
+    },
+    {
+      "id": "e5",
+      "from": "ref",
+      "to": "ban",
+      "label": "email + notice",
+      "change": "added"
+    },
+    {
+      "id": "e6",
+      "from": "ban",
+      "to": "np",
+      "change": "added"
+    },
+    {
+      "id": "e7",
+      "from": "np",
+      "to": "q",
+      "label": "back in the queue",
+      "change": "added",
+      "role": "return"
+    },
+    {
+      "id": "e8",
+      "from": "ref",
+      "to": "end",
+      "label": "due date passed",
+      "change": "added",
+      "variant": "dashed",
+      "role": "async"
+    }
+  ]
+}
