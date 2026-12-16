@@ -1,6 +1,6 @@
 ---
 name: implement-issue
-description: Cloud routine: orchestrate one issue from gate to draft PR, dispatching the builder, polisher, factory reviewers and confirmer, then posting the pre-review. Use only when a routine prompt names it.
+description: 'Cloud routine: orchestrate one issue from gate to draft PR, dispatching the builder, polisher, factory reviewers and confirmer, then posting the pre-review. Use only when a routine prompt names it.'
 ---
 
 # Implement issue — cloud routine

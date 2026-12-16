@@ -1,6 +1,6 @@
 ---
 name: improve-codebase
-description: Cloud routine: pick the best architecture improvement, design it, build it and open a draft PR, unattended. Use only when a routine prompt names it.
+description: 'Cloud routine: pick the best architecture improvement, design it, build it and open a draft PR, unattended. Use only when a routine prompt names it.'
 ---
 
 # Improve codebase — cloud routine
