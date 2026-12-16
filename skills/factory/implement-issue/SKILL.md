@@ -1,6 +1,6 @@
 ---
 name: implement-issue
-description: Cloud routine: orchestrate one issue from gate to draft PR, dispatching the builder, polisher, factory reviewers and confirmer, then posting the pre-review. Use only when a routine prompt names it.
+description: 'Cloud routine: orchestrate one issue from gate to draft PR, dispatching the builder, polisher, factory reviewers and confirmer, then posting the pre-review. Use only when a routine prompt names it.'
 ---
 
 # Implement issue — cloud routine
@@ -55,9 +55,7 @@ Loop **polish → review → bug round** until a review pass leaves nothing to f
 
 Keep one **ledger** of every `(certain)` finding across passes and reviewers: `reviewer · file:line · tag · failure → fate`, the fate being `fixed <sha>`, `open`, or `dismissed: <reason>` (a builder's « why not », or a reviewer judging it intended).
 
-**Routing** picks a pass's reviewers from the paths its diff changes (`git diff --name-only`): the whole branch against `<parent>` on pass 1, the delta `<base>..HEAD` on later passes.
-
-`spec`, `bugs` and `standards` run every pass; each conditional reviewer runs when the diff matches its row of `docs/agents/factory.md` § Reviewer triggers (no such section → none runs).
+**Routing** picks a pass's reviewers: read `${CLAUDE_PLUGIN_ROOT}/reviewers/routing.md` and apply it to the paths the pass's diff changes (`git diff --name-only`): the whole branch against `<parent>` on pass 1, the delta `<base>..HEAD` on later passes.
 
 On a later pass, also dispatch, whatever the delta, every reviewer with a ledger entry still `open`, or `fixed` by a commit in this pass's delta `<base>..HEAD`: a fix landing outside its path trigger still gets rechecked.
 

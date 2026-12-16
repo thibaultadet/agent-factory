@@ -1,6 +1,6 @@
 ---
 name: diagram
-description: Explains a technical subject or a code change as an Archify diagram: an interactive HTML it opens, or with `--target github` static SVGs for a PR. Use when the user asks for "un schéma", a diagram, a visual of a flow, an architecture or a diff, or when another skill (catch-up, implement-issue) picks the diagram format.
+description: 'Explains a technical subject or a code change as an Archify diagram: an interactive HTML it opens, or with `--target github` static SVGs for a PR. Use when the user asks for "un schéma", a diagram, a visual of a flow, an architecture or a diff, or when another skill (catch-up, implement-issue) picks the diagram format.'
 metadata:
   credits:
     article: "Quatre façons d'expliquer un harnais"

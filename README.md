@@ -20,7 +20,7 @@ Three plugins, one marketplace:
 
 | Plugin | What it gives you |
 |---|---|
-| `factory` | The cloud routines, the seven branch reviewers, the dispatch and stats scripts, `push-pr`. |
+| `factory` | The cloud routines, the seven branch reviewers, `review` to run them on a local branch, the dispatch and stats scripts, `push-pr`. |
 | `engineering` | Interactive skills for the same loop at your desk: `architect`, `catch-up`, `review-changes`, `take-over-pr`. |
 | `explain` | Explanation formats: Archify diagram, interactive step-by-step page, Simplified Technical English. |
 
@@ -116,7 +116,7 @@ Every project file the plugins read. All are optional except § Feedback loops: 
 | § Feedback loops | builder, fixers, `improve-codebase`, `cloud-retro`, `take-over-pr` | One row per area: path, lint command, test command. **Required**: without it `implement-issue` stops. |
 | § Coding standards | builder, polisher, `standards` reviewer, `implement-issue`, `improve-codebase`, `push-pr`, `catch-up`, `take-over-pr` | The coding standards doc, and the stack doc it points to per area. Optionally the added-comments command the comment pass runs (default: `factory-added-comments`). |
 | § Verification | gate, builder, `mockup` reviewer, pre-review | The verification skill (and its mockup comparison), what counts as a user-visible change, the launch command, the publish-evidence command, the evidence folder. |
-| § Reviewer triggers | `implement-issue` | Which diff paths start the conditional reviewers (`mockup`, `data`, `security`, `perf`). `spec`, `bugs`, `standards` always run. |
+| § Reviewer triggers | `implement-issue`, `review` | Which diff paths start the conditional reviewers (`mockup`, `data`, `security`, `perf`). `spec`, `bugs`, `standards` always run. |
 | § Pre-review › Sensitive deny-list | `pre-review` | Paths that make the verdict 🔴 (auth, migrations, billing, lockfiles…). |
 | § Pre-review › Factory paths | `pre-review` | Paths that change the factory itself (agent config, CI, these docs). |
 
@@ -163,6 +163,7 @@ Scripts, on Claude's `PATH` while the plugin is enabled (`bin/`):
 Skills:
 
 - **dispatch** — dry-run `factory-dispatch`, show which issues would start, fire them on your go and list their session URLs.
+- **review** — run the reviewers on your local branch, routed as in the cloud's first pass, and report their findings; it fixes and posts nothing.
 - **pre-review** — verdict, shape and `agent-head` of the pre-review comment an agent posts on its PR.
 - **push-pr** — clean the commits, check the pre-review points, push the branch and open (or update) a PR with a body from the `pr` skill.
 

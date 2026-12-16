@@ -1,6 +1,6 @@
 ---
 name: cloud-retro
-description: Cloud routine: read how the maintainer reworked or rejected recent agent PRs, and file each cause as a harness-fix issue. Use only when a routine prompt names it.
+description: 'Cloud routine: read how the maintainer reworked or rejected recent agent PRs, and file each cause as a harness-fix issue. Use only when a routine prompt names it.'
 ---
 
 # Cloud retro — cloud routine
