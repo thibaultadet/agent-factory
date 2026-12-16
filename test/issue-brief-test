@@ -1,0 +1,44 @@
+#!/bin/bash
+set -euo pipefail
+root="$(cd "$(dirname "$0")/.." && pwd)"
+tmp=$(mktemp -d)
+trap 'rm -rf "$tmp"' EXIT
+unset FACTORY_MAINTAINER
+
+fail() { printf 'FAIL %s\n' "$1"; exit 1; }
+ok() { printf 'ok   %s\n' "$1"; }
+
+# A fake gh: serves fixtures through the real --jq filter the script passes last.
+mkdir "$tmp/bin"
+cat > "$tmp/bin/gh" <<'FAKE'
+#!/bin/bash
+filter=${!#}
+case "$*" in
+  *"/issues/7/comments "*) jq -r "$filter" <<< '[
+    {"user":{"login":"alice"},"created_at":"2026-01-01","body":"from alice"},
+    {"user":{"login":"mallory"},"created_at":"2026-01-02","body":"from mallory"}]' ;;
+  *"/issues/7 "*) jq -r "$filter" <<< '{"number":7,"title":"Fix","state":"open","labels":[],"body":"the body"}' ;;
+  "api repos/alice/shop "*) jq -r "$filter" <<< '{"owner":{"type":"User"}}' ;;
+  "api repos/acme/shop "*) jq -r "$filter" <<< '{"owner":{"type":"Organization"}}' ;;
+  *) echo "unexpected gh call: $*" >&2; exit 1 ;;
+esac
+FAKE
+chmod +x "$tmp/bin/gh"
+export PATH="$tmp/bin:$PATH"
+
+git init -q "$tmp/repo"
+cd "$tmp/repo"
+git remote add origin https://github.com/alice/shop.git
+
+keeps_only_alice() { [[ "$1" == *"the body"*"from alice"* && "$1" != *mallory* ]]; }
+
+keeps_only_alice "$("$root/bin/issue-brief" 7)" || fail "personal repo: keeps the owner's comments only"
+ok "personal repo: keeps the owner's comments only"
+
+git remote set-url origin https://github.com/acme/shop.git
+keeps_only_alice "$(FACTORY_MAINTAINER=alice "$root/bin/issue-brief" 7)" || fail "organization repo: keeps FACTORY_MAINTAINER's comments only"
+ok "organization repo: keeps FACTORY_MAINTAINER's comments only"
+
+if out=$("$root/bin/issue-brief" 7 2> "$tmp/err"); then fail "organization repo without a maintainer: fails"; fi
+[ -z "$out" ] && grep -q FACTORY_MAINTAINER "$tmp/err" || fail "organization repo without a maintainer: prints no brief, names the variable"
+ok "organization repo without a maintainer: fails, prints no brief, names the variable"

@@ -128,6 +128,7 @@ Every project file the plugins read. All are optional except § Feedback loops: 
 | `docs/agents/triage-labels.md` | `implement-issue` | What the triage labels mean. From `/setup-matt-pocock-skills`. |
 | `docs/agents/issue-tracker.md` | `catch-up` | How to read an issue. From `/setup-matt-pocock-skills`. |
 | `GLOSSARY.md`, `docs/adr/` | `improve-codebase`, `catch-up` | Domain language and past decisions, when the project has them. |
+| `.claude/settings.json` › `env` | `factory-maintainer` | `FACTORY_MAINTAINER`: the maintainer's GitHub login. **Required** when the repository belongs to an organization; defaults to the repository owner otherwise. |
 | `.claude/factory.env` | `factory-dispatch` | `FACTORY_ROUTINE_URL`, `FACTORY_ROUTINE_TOKEN`. Gitignored. |
 
 An issue that changes a screen carries a `## Mockup` section in its body. The contract ships with the plugin: [`reviewers/mockup-section.md`](reviewers/mockup-section.md).
@@ -155,7 +156,8 @@ Reviewers, read-only subagents each covering one lens of a branch, dispatched as
 Scripts, on Claude's `PATH` while the plugin is enabled (`bin/`):
 
 - **factory-dispatch** — fire one `implement-issue` run per issue an agent can start now (`--dry-run`, `--stack`, `--max=N`).
-- **issue-brief** — an issue as an agent may read it: body plus the owner's comments only.
+- **issue-brief** — an issue as an agent may read it: body plus the maintainer's comments only.
+- **factory-maintainer** — the login whose labels and comments the factory trusts (`FACTORY_MAINTAINER`, else the repository owner).
 - **factory-added-comments** — the comment lines a branch adds (`file:line: text`), for projects that name no added-comments command.
 - **factory-publish-diagram** — publish an Archify PR pack as one sticky PR comment, its SVGs pushed to the `agent-diagrams` branch (git and REST only, as cloud sessions allow).
 - **factory-stats** — merge rate, rework and findings per reviewer of the agent PRs (`--since=YYYY-MM-DD`).

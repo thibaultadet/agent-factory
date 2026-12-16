@@ -1,0 +1,17 @@
+#!/bin/bash
+# Prints the login of the maintainer: the one person whose labels and comments the factory trusts.
+# FACTORY_MAINTAINER when set, else the repository owner. An organization owner is nobody's login,
+# so it fails there rather than let every trust check compare against a name that never matches.
+set -euo pipefail
+if [ -n "${FACTORY_MAINTAINER:-}" ]; then
+  echo "$FACTORY_MAINTAINER"
+  exit
+fi
+source "$(cd "$(dirname "$0")" && pwd)/lib/repo.sh"
+repo=$(repo_slug)
+type=$(gh api "repos/$repo" --jq .owner.type)
+if [ "$type" != User ]; then
+  echo "factory-maintainer: $repo belongs to an organization; set FACTORY_MAINTAINER to the maintainer's login (README, Per-project config)" >&2
+  exit 1
+fi
+echo "${repo%%/*}"
