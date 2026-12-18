@@ -11,7 +11,7 @@ Turn the current branch into a reviewable PR: a clean history, pushed, with a bo
 - `git status`: the working tree must be clean. If it is dirty, stop and ask.
 - `git branch --show-current`, `git log main..HEAD --oneline`, `git diff main...HEAD --stat`.
 - `git rev-parse --abbrev-ref @{u}` succeeds → the branch is already pushed.
-- `gh pr view --json number,url,isDraft` succeeds → a PR already exists; steps 4 and 5 update it.
+- `gh pr view --json number,url,isDraft,baseRefName` succeeds → a PR already exists; steps 4 and 5 update it.
 
 Done when you know the commits, the changed files, whether the branch is on the remote, and whether a PR exists.
 
@@ -35,11 +35,13 @@ Done when every point has a verdict backed by code you read, and the user has de
 Target: each commit is one logical change, and its message follows the repo's convention (read it from `git log main --oneline -20`, e.g. `type(scope): summary`). WIP, `fixup`, typo and "address review" commits fold into the commit they fix.
 
 First, the **comment pass**: commits made after the last review reach the PR unchecked. List every comment the branch adds with the added-comments command of `docs/agents/factory.md` § Coding standards, `{base}` = `main` (none named → `factory-added-comments main`).
-Hold each one against the comment rule of the coding standards doc `docs/agents/factory.md` § Coding standards names. One that restates the code, a commit message or a ticket, or heads a module, class or method, goes: delete it, or rename the code it explains. Fold each removal into the commit that added the comment (`git log -S '<text>'`), within the history rewrite below.
+Hold each one against the comment rule of the coding standards doc `docs/agents/factory.md` § Coding standards names. One that restates the code, a commit message or a ticket, or heads a module, class or method, goes: delete it, or rename the code it explains. Commit the removals, then fold each one into the commit that added the comment (`git log -S '<text>'`) in the rewrite below.
 
 - History already meets the target → skip to step 4.
-- Otherwise propose the target history (one line per commit: message + files) and wait for the user's go. If the branch is already pushed, say the push will need `--force-with-lease`.
-- Rewrite it:
+- The rewrite would disturb more than this branch → propose the target history (one line per commit: message + files) and wait for the user's go. Two cases:
+  - another human authored a commit (`git log main..HEAD --format='%an <%ae>'`; agents and bots don't count);
+  - the PR is **stacked**: its `baseRefName` is not `main`, or `gh pr list --base <branch>` finds a PR on top of it.
+- Otherwise rewrite it right away; the checks below prove the code is unchanged:
   ```sh
   before=$(git rev-parse HEAD)
   base=$(git merge-base main HEAD)
@@ -51,7 +53,7 @@ Hold each one against the comment rule of the coding standards doc `docs/agents/
   A file shared by two target commits forces them into one; merge them rather than split the file.
 - Verify: `git diff $before HEAD` is empty, and `git rev-list --count $base..HEAD` equals the number of target commits. The count guards the parent: a tree committed on a newer `main` matches `$before` yet reverts every merge since `$base`. Either check fails → `git reset --hard $before` and report.
 
-Done when the history matches the target the user approved, sits on `$base`, and the tree is identical to `$before`.
+Done when the history matches the target, sits on `$base`, and the tree is identical to `$before`.
 
 ## 4. Write the PR
 
@@ -69,8 +71,15 @@ Done when the title and the body file exist.
 
 ## 5. Push and open
 
+Push and publish the body right away, with any test suite still running marked `pending` in Evidence.
+
+One Bash call per command: a denied command takes down everything chained to it.
+
 - `git push -u origin HEAD`, or `git push --force-with-lease` when step 3 rewrote a pushed branch.
 - No PR yet → `gh pr create --title "<title>" --body-file <body file>`.
 - PR exists → `gh pr edit <n> --title "<title>" --body-file <body file>`.
 
-Done when `gh` returns the PR URL. Give it to the user.
+Done when `gh` returns the PR URL. Give the user:
+- the URL;
+- after a rewrite, the new commits (`git log --oneline $base..HEAD`) and the `$before` SHA, which restores the old history;
+- on a draft PR, `gh pr ready <n>` for them to run: leaving draft is their move.
