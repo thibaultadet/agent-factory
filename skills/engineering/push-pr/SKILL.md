@@ -69,8 +69,12 @@ Done when the title and the body file exist.
 
 ## 5. Push and open
 
+The user's go (on the step-3 history, or the request itself when step 3 was skipped) covers this whole step: push and publish the body right away, with any test suite still running marked `pending` in Evidence.
+
+One Bash call per command: a denied command takes down everything chained to it.
+
 - `git push -u origin HEAD`, or `git push --force-with-lease` when step 3 rewrote a pushed branch.
 - No PR yet → `gh pr create --title "<title>" --body-file <body file>`.
 - PR exists → `gh pr edit <n> --title "<title>" --body-file <body file>`.
 
-Done when `gh` returns the PR URL. Give it to the user.
+Done when `gh` returns the PR URL. Give it to the user, with `gh pr ready <n>` for them to run when the PR is a draft: leaving draft is their move.

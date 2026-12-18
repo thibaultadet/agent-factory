@@ -70,7 +70,7 @@ Done when every criterion, every pre-review point and every mockup screen has a 
 Keep it terse, in the terminal:
 
 1. Rebase: `up to date` · `rebased locally, N conflicts resolved (files), push pending` · `blocked (why)`. For a stacked PR, add `stack #<s>` and `linked` when step 2 linked it.
-   CI: `green` · `red (checks)` · `skipped: draft → gh pr ready <n>`.
+   CI: `green` · `red (checks)` · `skipped: draft → gh pr ready <n>`, for the user to run.
 2. Verdict: **ready to merge** · **needs fixes** · **blocked**. Any ⚠️ or ❌ owned by this PR, mockup differences included, makes it **needs fixes**.
 3. Table: spec items, mockup screens, then pre-review points, with their verdicts and owners.
 4. Manual checks still open, copied from the pre-review's `Manual:` line.
